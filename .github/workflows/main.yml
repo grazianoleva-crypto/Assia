@@ -1,0 +1,46 @@
+name: Compila Assia APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: SDK, NDK e CMake
+        shell: bash
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - name: Scarica il modello vocale italiano (Vosk)
+        shell: bash
+        run: |
+          set -e
+          mkdir -p android/app/src/main/assets /tmp/vosk
+          curl -fL --retry 4 -o /tmp/vosk/model.zip https://alphacephei.com/vosk/models/vosk-model-small-it-0.22.zip
+          unzip -q /tmp/vosk/model.zip -d /tmp/vosk
+          mv /tmp/vosk/vosk-model-small-it-0.22 android/app/src/main/assets/model-it
+          uuidgen > android/app/src/main/assets/model-it/uuid
+          ls android/app/src/main/assets/model-it
+      - name: Compila APK di debug
+        working-directory: android
+        run: gradle --no-daemon --stacktrace assembleDebug
+      - name: Pubblica APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Assia-APK-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
