@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(assia LANGUAGES C)
+add_library(assia SHARED keyword.c)
+find_library(log-lib log)
+target_link_libraries(assia PRIVATE ${log-lib})

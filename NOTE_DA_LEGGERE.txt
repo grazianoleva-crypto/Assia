@@ -1,0 +1,13 @@
+ASSIA - PACCHETTO PER GITHUB
+
+Carica il CONTENUTO della cartella assia-android, non il PDF.
+Verifica che GitHub mostri anche .github/workflows/build-apk.yml.
+Da Actions scarica Assia-APK-debug e installa app-debug.apk.
+
+ATTENZIONE: non e' un APK gia' compilato e non e' stato collaudato su un telefono.
+Dalla v1.5 l'ascolto usa il riconoscitore offline Vosk (nessun bip, nessun volume viene silenziato).
+Il modello italiano viene scaricato dal workflow GitHub durante la compilazione. Notifica visibile; non e' garantito
+continuo a schermo spento, ne' la disattivazione di Non disturbare.
+
+Il programma del PDF indicava SDL2, ma la versione nello ZIP e' una
+implementazione Android Java + C JNI che collega un riconoscitore vero.
